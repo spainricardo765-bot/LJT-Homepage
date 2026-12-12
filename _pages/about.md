@@ -45,13 +45,13 @@ Publications
   - EMNLP 2024. (First author)
   - [Code](https://github.com/hkust-nlp/Universal_Truthfulness_Hyperplane)
 - **In-Context Sharpness as Alerts: An Inner Representation Perspective for Hallucination Mitigation**
-  - Shiqi Chen, Miao Xiong, Junteng Liu, Zhengxuan Wu, Teng Xiao, Siyang Gao, Junxian He
+  - Shiqi Chen, Miao Xiong, **Junteng Liu**, Zhengxuan Wu, Teng Xiao, Siyang Gao, Junxian He
   - ICML 2024.
 - **C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models**
-  - Yuzhen Huang, Yuzhuo Bai, Zhihao Zhu, Junlei Zhang, Jinghan Zhang, Tangjun Su, Junteng Liu, Chuancheng Lv, Yikai Zhang, Jiayi Lei, Yao Fu, Maosong Sun, Junxian He
+  - Yuzhen Huang, Yuzhuo Bai, Zhihao Zhu, Junlei Zhang, Jinghan Zhang, Tangjun Su, **Junteng Liu**, Chuancheng Lv, Yikai Zhang, Jiayi Lei, Yao Fu, Maosong Sun, Junxian He
   - NeurIPS 2023.
 - **Composing Parameter-Efficient Modules with Arithmetic Operations**
-  - Jinghan Zhang, Shiqi Chen, Junteng Liu, Junxian He
+  - Jinghan Zhang, Shiqi Chen, **Junteng Liu**, Junxian He
   - NeurIPS 2023.
 
 Skills
