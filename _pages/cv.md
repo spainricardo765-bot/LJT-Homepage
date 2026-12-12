@@ -34,7 +34,7 @@ Skills
 
 Publications
 ======
-<ul>{% for post in site.publications reversed %}
+<ul>{% assign publications = site.publications | sort: "rank" %}{% for post in publications %}
     {% include archive-single-cv.html %}
   {% endfor %}</ul>
 
