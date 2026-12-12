@@ -24,7 +24,7 @@ jobs:
           JEKYLL_ENV: production
       - name: Inspect rendered pages
         run: |
-          ruby -r nokogiri -e '
+          bundle exec ruby -r nokogiri -e '
             %w[index.html publications/index.html cv/index.html].each do |file|
               doc = Nokogiri::HTML(File.read("_site/#{file}"))
               puts "=== RENDERED #{file} ==="
@@ -40,6 +40,7 @@ jobs:
             puts doc.css("#site-nav a").map { |a| "#{a.text.strip} #{a["href"]}" }.join("\n")
           '
       - name: Report Pages status
+        if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
