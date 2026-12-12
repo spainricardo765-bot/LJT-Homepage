@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
 
 jobs:
@@ -13,17 +13,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Check Pages status
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api repos/${{ github.repository }}/pages
-      - name: Configure Pages
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo '{"build_type":"legacy","source":{"branch":"master","path":"/"}}' | gh api -X POST repos/${{ github.repository }}/pages --input -
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1.328.0
         with:
@@ -33,3 +22,28 @@ jobs:
         run: bundle exec jekyll build --baseurl "/LJT-Homepage"
         env:
           JEKYLL_ENV: production
+      - name: Inspect rendered pages
+        run: |
+          ruby -r nokogiri -e '
+            %w[index.html publications/index.html cv/index.html].each do |file|
+              doc = Nokogiri::HTML(File.read("_site/#{file}"))
+              puts "=== RENDERED #{file} ==="
+              node = doc.at_css(".page__content") || doc.at_css(".archive")
+              puts node.text.gsub(/\s+/, " ").strip
+              puts "=== LINKS ==="
+              puts doc.css(".page__content a, .archive a").map { |a| a["href"] }.join("\n")
+            end
+            doc = Nokogiri::HTML(File.read("_site/index.html"))
+            puts "=== SIDEBAR ==="
+            puts doc.at_css(".sidebar").text.gsub(/\s+/, " ").strip
+            puts "=== NAVIGATION ==="
+            puts doc.css("#site-nav a").map { |a| "#{a.text.strip} #{a["href"]}" }.join("\n")
+          '
+      - name: Report Pages status
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "=== PAGES_STATUS_BEGIN ==="
+          gh api repos/${{ github.repository }}/pages
+          echo "=== PAGES_STATUS_END ==="
