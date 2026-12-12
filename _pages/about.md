@@ -18,7 +18,9 @@ Research Interests
 Education
 ======
 - **Ph.D. in Computer Science**, Hong Kong University of Science and Technology, 2024 - Present
+  - Advisor: Professor Junxian He
 - **B.Eng.**, Shanghai Jiao Tong University, 2020 - 2024 (graduated June 2024)
+  - Advisor: Professor Junxian He
 
 Research Experience
 ======
