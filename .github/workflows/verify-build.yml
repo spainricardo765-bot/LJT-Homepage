@@ -4,8 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
+  contents: read
 
 jobs:
   build:
@@ -27,6 +26,8 @@ jobs:
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
+          import re
+          import subprocess
 
           class Extractor(HTMLParser):
               def __init__(self, target):
@@ -38,15 +39,15 @@ jobs:
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
                   classes = attrs.get('class', '').split()
-                  if tag == 'div':
+                  if tag in ('div', 'section'):
                       if self.active:
                           self.active += 1
-                      elif self.target in classes or (self.target.startswith('#') and attrs.get('id') == self.target[1:]):
+                      elif self.target in classes:
                           self.active = 1
                   if tag == 'a' and self.active:
                       self.links.append(attrs.get('href'))
               def handle_endtag(self, tag):
-                  if tag == 'div' and self.active:
+                  if tag in ('div', 'section') and self.active:
                       self.active -= 1
               def handle_data(self, data):
                   if self.active:
@@ -57,7 +58,7 @@ jobs:
               parser.feed(Path(path).read_text())
               return ' '.join(' '.join(parser.parts).split()), parser.links
 
-          for page, target in [('index.html', 'page__content'), ('publications/index.html', 'archive'), ('cv/index.html', 'archive')]:
+          for page, target in [('index.html', 'page__content'), ('publications/index.html', 'archive'), ('cv/index.html', 'archive'), ('publication/synlogic/index.html', 'page__content')]:
               text, links = extract('_site/' + page, target)
               print('=== RENDERED ' + page + ' ===')
               print(text)
@@ -66,19 +67,13 @@ jobs:
           text, links = extract('_site/index.html', 'sidebar')
           print('=== SIDEBAR ===')
           print(text)
+          html = Path('_site/index.html').read_text()
+          nav = re.search(r'<nav id="site-nav".*?</nav>', html, re.S).group(0)
           print('=== NAVIGATION ===')
-          print('\n'.join(links))
+          print(re.sub(r'\s+', ' ', nav))
+          print('=== GENERATED HTML PAGES ===')
+          print('\n'.join(sorted(str(p) for p in Path('_site').rglob('*.html'))))
           print('=== PLACEHOLDER SCAN ===')
-          import subprocess
-          result = subprocess.run(['grep', '-RIlE', 'Your Name|GitHub University|Paper Title Number|Red Brick|none@example.org', '_site', '--include=*.html'], capture_output=True, text=True)
+          result = subprocess.run(['grep', '-RIlE', 'Your Name|GitHub University|Paper Title Number|Red Brick|none@example.org|blog-post-|talk-1', '_site', '--include=*.html'], capture_output=True, text=True)
           print(result.stdout or 'No template placeholders found')
           PY
-      - name: Report Pages status
-        if: always()
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "=== PAGES_ENABLE_BEGIN ==="
-          echo '{"build_type":"legacy","source":{"branch":"master","path":"/"}}' | gh api -X POST repos/${{ github.repository }}/pages --input -
-          echo "=== PAGES_ENABLE_END ==="
